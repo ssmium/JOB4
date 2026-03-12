@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채용 | HYPOKEIMENON</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+/* ── 팀문화 hero ── */
+.c-hero-wrapper { position:relative; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:120px 20px; background: linear-gradient(rgba(0,0,0,0.8),rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1920') center/cover no-repeat; }
+.c-hero-text-block { width:100%; max-width:1000px; text-align:center; color:#fff; opacity:0; visibility:hidden; transform:translateY(30px); }
+.c-hero-title { font-size:clamp(1.5rem,7vw,4.5rem); font-weight:800; line-height:1.3; margin-bottom:8px; text-shadow:0 10px 30px rgba(0,0,0,0.5); }
+.c-hero-desc { font-size:clamp(0.95rem,3.5vw,2rem); font-weight:600; line-height:1.6; color:#f9fafb; text-shadow:0 10px 20px rgba(0,0,0,0.5); }
+
+/* ── 팀문화 sections ── */
+.c-section { padding:120px 24px; max-width:1400px; margin:0 auto; }
+.c-section-sm { padding-top:40px; }
+.c-header { margin-bottom:60px; max-width:1200px; margin-left:auto; margin-right:auto; margin-bottom:60px; }
+.c-header h2 { font-size:clamp(22px,5vw,40px); font-weight:800; color:#191f28; margin-bottom:20px; letter-spacing:-1px; }
+.c-header p { font-size:clamp(14px,2.5vw,18px); color:#6b7684; line-height:1.6; font-weight:500; }
+.c-header strong { color:#191f28; font-weight:800; }
+
+/* ── 팀문화 cards ── */
+.c-grid { display:grid; gap:24px; max-width:1200px; margin:0 auto; }
+.c-grid-2 { grid-template-columns:repeat(2,1fr); }
+.c-grid-3 { grid-template-columns:repeat(3,1fr); }
+
+.c-card { position:relative; border-radius:24px; overflow:hidden; height:540px; cursor:pointer; background-color:#f2f4f6; background-size:cover; background-position:center; }
+.c-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg,rgba(240,244,250,0.95) 0%,rgba(220,230,245,0.95) 100%); opacity:0; transition:opacity 0.4s ease; z-index:1; backdrop-filter:blur(8px); }
+.c-card:hover::before { opacity:1; }
+.c-card:hover .c-card-default { opacity:0; }
+.c-card:hover .c-card-hover { opacity:1; transform:translateY(0); }
+
+.c-card-default { position:absolute; top:0; left:0; width:100%; height:100%; padding:48px; display:flex; flex-direction:column; justify-content:flex-start; z-index:2; transition:opacity 0.3s ease; background:linear-gradient(to bottom,rgba(0,0,0,0.4) 0%,rgba(0,0,0,0) 40%); }
+.c-card-default h3 { font-size:clamp(20px,4.5vw,34px); font-weight:800; color:#fff; line-height:1.4; letter-spacing:-0.5px; }
+.c-plus { width:36px; height:36px; border:1.5px solid #fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; margin-top:24px; font-weight:300; background:rgba(255,255,255,0.2); backdrop-filter:blur(4px); }
+
+.c-card-hover { position:absolute; top:0; left:0; width:100%; height:100%; padding:48px 40px; z-index:3; opacity:0; transform:translateY(20px); transition:all 0.4s ease; display:flex; flex-direction:column; justify-content:flex-start; overflow-y:auto; }
+.c-sub { font-size:14px; color:#3182f6; font-weight:700; margin-bottom:12px; letter-spacing:-0.3px; }
+.c-htitle { font-size:clamp(18px,4vw,26px); font-weight:800; color:#191f28; margin-bottom:32px; line-height:1.4; word-break:keep-all; }
+.c-detail { margin-bottom:24px; }
+.c-detail h4 { font-size:15px; font-weight:700; color:#333d4b; margin-bottom:8px; }
+.c-detail p { font-size:13.5px; color:#4e5968; line-height:1.6; }
+
+@media(max-width:1024px){ .c-grid-3{ grid-template-columns:repeat(2,1fr); } .c-section{ padding:80px 24px; } }
+@media(max-width:768px){ .c-grid-2,.c-grid-3{ grid-template-columns:1fr; } .c-card{ height:auto; min-height:480px; } .c-card-default,.c-card-hover{ padding:30px 24px; } .c-hero-wrapper{ padding:80px 20px; } }
+</style>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #3182f6;
+  --blue-hover: #1b64da;
+  --blue-light: #ebf3ff;
+  --text: #191f28;
+  --text-sub: #6b7684;
+  --text-ter: #b0b8c1;
+  --border: #e5e8eb;
+  --bg: #f9fafb;
+  --white: #fff;
+}
+body { font-family: 'Pretendard', -apple-system, sans-serif; background: var(--white); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+/* NAV */
+.gnb { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 60px; display: flex; align-items: center; }
+.gnb-inner { max-width: 1200px; margin: 0 auto; padding: 0 40px; width: 100%; display: flex; align-items: center; }
+.gnb-logo { font-size: 15px; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.3px; margin-right: 32px; white-space: nowrap; cursor: pointer; }
+.gnb-links { display: flex; list-style: none; }
+.gnb-links a { display: flex; align-items: center; padding: 0 16px; height: 60px; font-size: 15px; font-weight: 500; color: var(--text-sub); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; cursor: pointer; }
+.gnb-links a:hover { color: var(--text); }
+.gnb-links a.on { color: var(--text); border-bottom-color: var(--text); font-weight: 700; }
+
+/* PAGE / TABS */
+.page { padding-top: 60px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── 전체 공고 ── */
+.hero { padding: 72px 40px 48px; max-width: 1200px; margin: 0 auto; }
+.hero h1 { font-size: 34px; font-weight: 800; line-height: 1.45; letter-spacing: -0.8px; }
+.filter-section { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.filter-row:first-child { border-top: 1px solid var(--border); }
+.filter-label { font-size: 13px; font-weight: 600; color: var(--text-sub); min-width: 72px; flex-shrink: 0; }
+.chip { height: 34px; padding: 0 14px; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 13px; font-weight: 500; color: var(--text-sub); cursor: pointer; transition: all 0.15s; font-family: inherit; white-space: nowrap; }
+.chip:hover { border-color: #8b95a1; color: var(--text); }
+.chip.on { background: var(--text); border-color: var(--text); color: #fff; font-weight: 600; }
+.reset-btn { margin-left: auto; background: none; border: none; font-family: inherit; font-size: 13px; color: var(--text-ter); cursor: pointer; padding: 6px 0; transition: color 0.15s; }
+.reset-btn:hover { color: var(--text-sub); }
+.result-bar { max-width: 1200px; margin: 0 auto; padding: 28px 40px 12px; }
+.result-count { font-size: 14px; font-weight: 700; color: var(--text); }
+.result-count .num { color: var(--blue); }
+.job-list { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; }
+.job-item { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--border); cursor: pointer; text-decoration: none; color: inherit; }
+.job-item:first-child { border-top: 1px solid var(--border); }
+.job-item:hover .job-title { color: var(--blue); }
+.job-title { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; margin-bottom: 10px; transition: color 0.15s; }
+.job-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 100px; border: 1px solid var(--border); color: var(--text-sub); background: var(--bg); }
+.job-right { flex-shrink: 0; margin-left: 20px; color: var(--text-ter); transition: color 0.15s; }
+.job-item:hover .job-right { color: var(--blue); }
+.empty { padding: 80px 0; text-align: center; color: var(--text-sub); font-size: 15px; line-height: 1.8; }
+
+/* ── 합류 여정 ── */
+.jg-hero { padding: 72px 40px 64px; max-width: 800px; margin: 0 auto; }
+.jg-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.4; letter-spacing: -0.8px; margin-bottom: 20px; }
+.jg-hero p { font-size: 17px; color: var(--text-sub); line-height: 1.75; }
+.steps-flow { max-width: 800px; margin: 0 auto 80px; padding: 0 40px; display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; }
+.step-bubble { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.step-circle { width: 48px; height: 48px; border-radius: 50%; background: var(--blue-light); color: var(--blue); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.step-circle.filled { background: var(--blue); color: #fff; }
+.step-label { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+.step-arrow { flex-shrink: 0; padding: 0 6px; color: var(--text-ter); margin-bottom: 22px; }
+.section-wrap { max-width: 800px; margin: 0 auto; padding: 0 40px; }
+.journey-section { padding: 56px 0; border-top: 1px solid var(--border); }
+.section-num { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.section-title { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.35; margin-bottom: 20px; }
+.section-body { font-size: 16px; color: var(--text-sub); line-height: 1.8; margin-bottom: 28px; }
+.check-box { background: var(--bg); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+.check-box-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+.check-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.check-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--text-sub); line-height: 1.7; }
+.check-list li::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 2px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+.interview-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.interview-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 24px 28px; }
+.interview-card-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+.interview-card-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.3px; }
+.interview-card-body { font-size: 14px; color: var(--text-sub); line-height: 1.75; }
+.num-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.num-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 15px; color: var(--text-sub); line-height: 1.7; }
+.num-badge { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.welcome-card { background: linear-gradient(135deg, #ebf3ff 0%, #f0f0ff 100%); border-radius: 20px; padding: 40px 36px; margin-bottom: 20px; text-align: center; }
+.welcome-card h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; }
+.welcome-card p { font-size: 15px; color: var(--text-sub); line-height: 1.8; }
+.welcome-card .sign { margin-top: 20px; font-size: 14px; font-weight: 600; color: var(--text); }
+.cta-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--blue); text-decoration: none; margin-top: 8px; transition: opacity 0.15s; cursor: pointer; background: none; border: none; font-family: inherit; }
+.cta-link:hover { opacity: 0.7; }
+
+/* ── 팀 문화 ── */
+.culture-hero { padding: 72px 40px 64px; max-width: 1200px; margin: 0 auto; }
+.culture-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.4; letter-spacing: -0.8px; margin-bottom: 20px; }
+.culture-hero p { font-size: 17px; color: var(--text-sub); line-height: 1.75; max-width: 600px; }
+.value-grid { max-width: 1200px; margin: 0 auto 80px; padding: 0 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.value-card { border: 1.5px solid var(--border); border-radius: 16px; padding: 32px 28px; transition: border-color 0.2s, box-shadow 0.2s; }
+.value-card:hover { border-color: var(--blue); box-shadow: 0 4px 20px rgba(49,130,246,0.08); }
+.value-icon { font-size: 28px; margin-bottom: 16px; }
+.value-title { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }
+.value-desc { font-size: 14px; color: var(--text-sub); line-height: 1.75; }
+.culture-section { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; }
+.culture-section-title { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 8px; }
+.culture-section-sub { font-size: 15px; color: var(--text-sub); line-height: 1.7; margin-bottom: 32px; }
+.perk-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.perk-item { background: var(--bg); border-radius: 14px; padding: 24px 28px; display: flex; gap: 16px; align-items: flex-start; }
+.perk-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.perk-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+.perk-desc { font-size: 13px; color: var(--text-sub); line-height: 1.7; }
+.quote-band { background: var(--text); border-radius: 20px; padding: 56px 48px; }
+.quote-band blockquote { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.5; letter-spacing: -0.6px; margin-bottom: 20px; }
+.quote-band cite { font-size: 14px; color: rgba(255,255,255,0.5); font-style: normal; }
+
+/* ── 인재상 (비상교육 스타일) ── */
+.talent-section { padding: 100px 24px 80px; text-align: center; background: #fff; }
+.talent-eyebrow { font-size: 14px; font-weight: 700; color: var(--blue); letter-spacing: 0.5px; margin-bottom: 20px; }
+.talent-title { font-size: clamp(28px, 5vw, 44px); font-weight: 800; color: var(--text); letter-spacing: -1px; margin-bottom: 64px; }
+.talent-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 960px; margin: 0 auto; justify-content: center; }
+.talent-cards.two-cards { grid-template-columns: repeat(2, 320px); justify-content: center; }
+.talent-card { display: flex; flex-direction: column; align-items: center; }
+.talent-icon { width: 120px; height: 120px; margin-bottom: 20px; }
+.talent-icon svg { width: 100%; height: 100%; overflow: visible; }
+.talent-card-title { font-size: 18px; font-weight: 800; color: var(--blue); margin-bottom: 16px; letter-spacing: -0.3px; }
+.talent-card-desc { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px 16px; font-size: 14px; color: var(--text-sub); line-height: 1.8; text-align: center; width: 100%; word-break: keep-all; display: flex; flex-direction: column; align-items: center; }
+
+/* ── 아이콘 애니메이션 ── */
+
+/* Solution Player: 전구 맥동 + 빛줄기 회전 */
+@keyframes pulse-bg { 0%,100% { r: 40; opacity: 1; } 50% { r: 43; opacity: 0.85; } }
+@keyframes ray-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes bulb-glow { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+.icon-ray-group { transform-origin: 40px 32px; animation: ray-spin 6s linear infinite; }
+.icon-bulb-glow { animation: bulb-glow 2s ease-in-out infinite; }
+
+/* We-first: 말풍선 팝 + 점 순차 등장 */
+@keyframes bubble-pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes dot1 { 0%,100% { opacity: 0.3; } 25% { opacity: 1; } }
+@keyframes dot2 { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes dot3 { 0%,100% { opacity: 0.3; } 75% { opacity: 1; } }
+@keyframes tail-appear { 0%,100% { transform: scale(1); transform-origin: 48px 46px; } 50% { transform: scale(1.12); transform-origin: 48px 46px; } }
+.icon-bubble { animation: bubble-pop 2.4s ease-in-out infinite; transform-origin: 33px 35px; }
+.icon-dot1 { animation: dot1 1.2s ease-in-out infinite; }
+.icon-dot2 { animation: dot2 1.2s ease-in-out infinite; }
+.icon-dot3 { animation: dot3 1.2s ease-in-out infinite; }
+.icon-tail { animation: tail-appear 2.4s ease-in-out infinite; }
+
+/* LINK: 노드 3개 연결 - 바깥 2개가 중앙으로 당겨졌다 풀림 */
+@keyframes node-left  { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes node-right { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+@keyframes node-top   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes line-pulse { 0%,100% { opacity: 0.4; stroke-dashoffset: 0; } 50% { opacity: 1; stroke-dashoffset: -6; } }
+.icon-node-left  { animation: node-left  2s ease-in-out infinite; transform-origin: 28px 42px; }
+.icon-node-right { animation: node-right 2s ease-in-out infinite; transform-origin: 52px 42px; }
+.icon-node-top   { animation: node-top   2s ease-in-out infinite; transform-origin: 40px 28px; }
+.icon-link-line  { stroke-dasharray: 6 3; animation: line-pulse 2s ease-in-out infinite; }
+
+/* SYNC: 체크가 순서대로 그려짐 */
+@keyframes line-draw1 { 0%,20%,100% { stroke-dashoffset: 32; } 40%,80% { stroke-dashoffset: 0; } }
+@keyframes line-draw2 { 0%,35%,100% { stroke-dashoffset: 24; } 55%,80% { stroke-dashoffset: 0; } }
+@keyframes line-draw3 { 0%,50%,100% { stroke-dashoffset: 28; } 70%,80% { stroke-dashoffset: 0; } }
+@keyframes check-draw { 0%,60%,100% { stroke-dashoffset: 16; } 80%,95% { stroke-dashoffset: 0; } }
+.icon-line1 { stroke-dasharray: 32; animation: line-draw1 2.4s ease-in-out infinite; }
+.icon-line2 { stroke-dasharray: 24; animation: line-draw2 2.4s ease-in-out infinite; }
+.icon-line3 { stroke-dasharray: 28; animation: line-draw3 2.4s ease-in-out infinite; }
+.icon-check { stroke-dasharray: 16; animation: check-draw 2.4s ease-in-out infinite; }
+
+/* SOLVE: 조준선 회전 + 중심점 맥동 */
+@keyframes crosshair-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes center-beat { 0%,100% { r: 4; opacity: 1; } 50% { r: 6; opacity: 0.6; } }
+@keyframes tick-blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.icon-crosshair { transform-origin: 40px 38px; animation: crosshair-spin 8s linear infinite; }
+.icon-center-dot { animation: center-beat 1.5s ease-in-out infinite; }
+.icon-tick { animation: tick-blink 1.5s ease-in-out infinite; }
+
+.talent-banner { position: relative; width: 100%; min-height: 360px; display: flex; align-items: center; justify-content: center; background: linear-gradient(rgba(0,0,0,0.62), rgba(0,0,0,0.62)), url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1920') center/cover no-repeat; padding: 80px 24px; }
+.talent-banner-inner { text-align: center; max-width: 720px; }
+.talent-banner-title { font-size: clamp(22px, 4vw, 36px); font-weight: 800; color: #fff; line-height: 1.4; margin-bottom: 28px; letter-spacing: -0.5px; }
+.talent-banner-title span { color: #7ec8ff; }
+.talent-banner-desc { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 2; }
+@media(max-width: 768px) { .talent-cards { grid-template-columns: 1fr; max-width: 360px; } }
+
+/* ── 자주 묻는 질문 ── */
+.faq-hero { padding: 72px 40px 56px; max-width: 800px; margin: 0 auto; }
+.faq-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.45; letter-spacing: -0.8px; margin-bottom: 12px; }
+.faq-hero p { font-size: 16px; color: var(--text-sub); line-height: 1.7; }
+
+.faq-wrap { max-width: 800px; margin: 0 auto; padding: 0 40px 80px; }
+
+.faq-category { margin-bottom: 56px; }
+.faq-category-title { font-size: 13px; font-weight: 700; color: var(--blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item:first-of-type { border-top: 1px solid var(--border); }
+.faq-q {
+  width: 100%; background: none; border: none; font-family: inherit;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 0; cursor: pointer; text-align: left; gap: 16px;
+}
+.faq-q-text { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.5; letter-spacing: -0.3px; }
+.faq-icon { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-sub); transition: all 0.2s; }
+.faq-item.open .faq-icon { background: var(--text); border-color: var(--text); color: #fff; transform: rotate(45deg); }
+.faq-item.open .faq-q-text { color: var(--blue); }
+.faq-a { display: none; padding: 0 0 24px; font-size: 15px; color: var(--text-sub); line-height: 1.8; }
+.faq-a strong { color: var(--text); font-weight: 700; }
+.faq-a a { color: var(--blue); font-weight: 600; text-decoration: none; }
+.faq-a a:hover { text-decoration: underline; }
+.faq-item.open .faq-a { display: block; }
+
+
+.article-hero { padding: 72px 40px 48px; max-width: 1200px; margin: 0 auto; }
+.article-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.45; letter-spacing: -0.8px; margin-bottom: 12px; }
+.article-hero p { font-size: 16px; color: var(--text-sub); line-height: 1.7; }
+.article-hero a { color: var(--blue); font-weight: 600; text-decoration: none; }
+.article-hero a:hover { text-decoration: underline; }
+
+.insta-grid { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.insta-embed-wrap { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); min-height: 500px; display: flex; align-items: center; justify-content: center; }
+
+@media(max-width: 1024px) { .insta-grid { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width: 640px)  { .insta-grid { grid-template-columns: 1fr; } }
+
+
+.contact-band { background: var(--bg); border-top: 1px solid var(--border); }
+.contact-inner { max-width: 1200px; margin: 0 auto; padding: 48px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.contact-inner h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.contact-inner p { font-size: 14px; color: var(--text-sub); line-height: 1.7; }
+.contact-btn { flex-shrink: 0; padding: 12px 24px; border-radius: 10px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; transition: background 0.15s; white-space: nowrap; }
+.contact-btn:hover { background: var(--blue-hover); }
+footer { border-top: 1px solid var(--border); padding: 28px 40px; font-size: 13px; color: var(--text-ter); max-width: 1200px; margin: 0 auto; }
+
+/* ── GNB 채용공고 버튼 ── */
+.gnb-recruit-btn {
+  margin-left: 16px; flex-shrink: 0;
+  height: 36px; padding: 0 18px; border-radius: 8px;
+  background: var(--blue); color: #fff; border: none;
+  font-size: 14px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: background 0.15s; white-space: nowrap;
+}
+.gnb-recruit-btn:hover { background: var(--blue-hover); }
+
+/* ── 메인 홈 히어로 ── */
+.main-hero {
+  position: relative; width: 100%; height: calc(100vh - 60px);
+  min-height: 600px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.main-hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.main-hero-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: rgba(0,0,0,0.5);
+}
+.main-hero-content {
+  position: relative; z-index: 2;
+  text-align: center; padding: 0 24px;
+}
+.main-hero-title {
+  font-size: clamp(32px, 6vw, 72px);
+  font-weight: 900; color: #fff;
+  line-height: 1.2; letter-spacing: -1.5px;
+  margin-bottom: 20px; word-break: keep-all;
+}
+.main-hero-sub {
+  font-size: 16px; color: rgba(255,255,255,0.65);
+  letter-spacing: 1px; font-weight: 400;
+  margin-bottom: 44px;
+}
+.main-hero-btn {
+  display: inline-flex; align-items: center;
+  height: 54px; padding: 0 36px; border-radius: 100px;
+  background: var(--blue); color: #fff; border: none;
+  font-size: 16px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: opacity 0.2s, transform 0.2s;
+}
+.main-hero-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+
+/* ── 메인 About 섹션 ── */
+.main-about {
+  padding: 120px 40px;
+  background: #fff;
+}
+.main-about-inner {
+  max-width: 800px; margin: 0 auto; text-align: center;
+}
+.main-about-eyebrow {
+  font-size: 13px; font-weight: 700; color: var(--blue);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;
+}
+.main-about-title {
+  font-size: clamp(28px, 4vw, 44px); font-weight: 900;
+  color: var(--text); line-height: 1.3; letter-spacing: -1px;
+  margin-bottom: 28px; word-break: keep-all;
+}
+.main-about-desc {
+  font-size: 17px; color: var(--text-sub); line-height: 1.9;
+  word-break: keep-all; margin-bottom: 48px;
+}
+.main-about-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.main-link-btn {
+  height: 48px; padding: 0 28px; border-radius: 100px;
+  background: var(--text); color: #fff; border: none;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.main-link-btn:hover { opacity: 0.8; }
+.main-link-btn-outline {
+  background: #fff; color: var(--text);
+  border: 1.5px solid var(--border);
+}
+.main-link-btn-outline:hover { border-color: var(--text); opacity: 1; }
+
+/* ── Lottie 대체 SVG 애니메이션 ── */
+@keyframes lottie-spin        { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes lottie-spin-slow   { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes lottie-glow        { 0%,100%{opacity:0.5;r:16} 50%{opacity:1;r:19} }
+@keyframes lottie-bubble      { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+@keyframes lottie-dot1        { 0%,100%{opacity:0.25} 20%{opacity:1} }
+@keyframes lottie-dot2        { 0%,100%{opacity:0.25} 40%{opacity:1} }
+@keyframes lottie-dot3        { 0%,100%{opacity:0.25} 60%{opacity:1} }
+@keyframes lottie-node-l      { 0%,100%{transform:translate(0,0)} 50%{transform:translate(5px,-4px)} }
+@keyframes lottie-node-r      { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-5px,-4px)} }
+@keyframes lottie-node-t      { 0%,100%{transform:translate(0,0)} 50%{transform:translate(0,6px)} }
+@keyframes lottie-dash        { from{stroke-dashoffset:0} to{stroke-dashoffset:-14} }
+@keyframes lottie-draw1       { 0%,15%{stroke-dashoffset:48} 45%,80%{stroke-dashoffset:0} 100%{stroke-dashoffset:48} }
+@keyframes lottie-draw2       { 0%,30%{stroke-dashoffset:40} 55%,80%{stroke-dashoffset:0} 100%{stroke-dashoffset:40} }
+@keyframes lottie-draw3       { 0%,45%{stroke-dashoffset:36} 70%,80%{stroke-dashoffset:0} 100%{stroke-dashoffset:36} }
+@keyframes lottie-check-pop   { 0%,60%{transform:scale(0)} 75%{transform:scale(1.15)} 85%,100%{transform:scale(1)} }
+@keyframes lottie-checkmark   { 0%,60%{stroke-dashoffset:18} 85%,100%{stroke-dashoffset:0} }
+@keyframes lottie-center      { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.6} }
+</style>
+</head>
+<body>
+
+<nav class="gnb">
+  <div class="gnb-inner">
+    <a class="gnb-logo" onclick="showTab('home')">HYPOKEIMENON</a>
+    <ul class="gnb-links">
+      <li><a id="nav-culture" onclick="showTab('culture')">팀 문화</a></li>
+      <li><a id="nav-faq" onclick="showTab('faq')">자주 묻는 질문</a></li>
+
+    </ul>
+    <button class="gnb-recruit-btn" onclick="showTab('jobs')">채용공고</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- ══ 홈 ══ -->
+  <div class="tab-panel active" id="tab-home">
+    <div class="main-hero">
+      <!-- 영상 배경: MP4 링크가 생기면 아래 주석 해제 후 src에 넣어주세요 -->
+      <!--
+      <video class="main-hero-video" autoplay muted loop playsinline>
+        <source src="YOUR_VIDEO.mp4" type="video/mp4">
+      </video>
+      -->
+      <video class="main-hero-video" autoplay muted loop playsinline>
+        <source src="https://res.cloudinary.com/dpvcmcpc2/video/upload/20260312_1109_Blend_Video_blend_01kkfwx1bwf6qvhf9e68mr70ek_fn4shv.mp4" type="video/mp4">
+      </video>
+      <div class="main-hero-overlay"></div>
+      <div class="main-hero-content">
+        <h1 class="main-hero-title">
+          마침표가 아닌,<br>
+          물음표에서 시작합니다.
+        </h1>
+        <p class="main-hero-sub">
+          Blockchain &amp; Virtual Asset Marketing
+        </p>
+        <button class="main-hero-btn" onclick="showTab('jobs')">채용공고 보러가기 →</button>
+      </div>
+    </div>
+    <div class="main-about">
+      <div class="main-about-inner">
+        <div class="main-about-eyebrow">Who We Are</div>
+        <h2 class="main-about-title">블록체인 마케팅의<br>새로운 기준을 만드는 곳</h2>
+        <p class="main-about-desc">
+          히포케이메논(HYPOKEIMENON)은 데이터 기반의 블록체인·버추얼 에셋 마케팅과<br>
+          브랜드 커뮤니케이션을 전문으로 합니다.<br>
+          우리는 단순한 캠페인을 넘어, 프로젝트의 본질적 가치를 시장에 연결하는 일을 합니다.
+        </p>
+        <div class="main-about-links">
+          <button class="main-link-btn" onclick="showTab('culture')">팀 문화 보기 →</button>
+        </div>
+      </div>
+    </div>
+    <footer>© 2026 HYPOKEIMENON Inc. All rights reserved.</footer>
+  </div>
+
+  <!-- ══ 전체 공고 ══ -->
+  <div class="tab-panel" id="tab-jobs">
+    <div class="hero">
+      <h1>블록체인을 넘어 산업을 바꾸는 여정,<br>이 유난한 도전에 함께할 동료를 찾습니다</h1>
+    </div>
+    <div class="filter-section">
+      <div class="filter-row">
+        <span class="filter-label">직군</span>
+        <button class="chip on" data-group="team" data-val="all" onclick="pick(this)">전체</button>
+        <button class="chip" data-group="team" data-val="마케팅" onclick="pick(this)">마케팅</button>
+        <button class="chip" data-group="team" data-val="디자인" onclick="pick(this)">디자인</button>
+        <button class="chip" data-group="team" data-val="개발" onclick="pick(this)">개발</button>
+        <button class="chip" data-group="team" data-val="운영" onclick="pick(this)">운영·전략</button>
+        <button class="chip" data-group="team" data-val="세일즈" onclick="pick(this)">세일즈·BD</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">고용형태</span>
+        <button class="chip on" data-group="type" data-val="all" onclick="pick(this)">전체</button>
+        <button class="chip" data-group="type" data-val="정규직" onclick="pick(this)">정규직</button>
+        <button class="chip" data-group="type" data-val="계약직" onclick="pick(this)">계약직</button>
+        <button class="chip" data-group="type" data-val="단기계약직" onclick="pick(this)">단기계약직</button>
+        <button class="chip" data-group="type" data-val="인턴" onclick="pick(this)">인턴</button>
+        <button class="reset-btn" onclick="resetFilters()">초기화</button>
+      </div>
+    </div>
+    <div class="result-bar">
+      <div class="result-count" id="cnt"></div>
+    </div>
+    <div class="job-list" id="list"></div>
+    <div class="contact-band">
+      <div class="contact-inner">
+        <div>
+          <h3>인사파트에 문의하기</h3>
+          <p>찾으시는 포지션이 없거나 궁금한 점이 있으시면 인사파트에 문의해 주세요.</p>
+        </div>
+        <button class="contact-btn">문의하기</button>
+      </div>
+    </div>
+    <footer>© 2026 HYPOKEIMENON Inc. All rights reserved.</footer>
+  </div>
+
+  <!-- ══ 팀 문화 ══ -->
+  <div class="tab-panel" id="tab-culture">
+
+    <!-- 인재상 -->
+    <div class="talent-section">
+      <div class="talent-eyebrow">Who We Look For</div>
+      <div class="talent-title">'나'의 방식을 넘어, '우리'의 목표를 향해 뜁니다.</div>
+      <div class="talent-cards two-cards">
+
+        <div class="talent-card">
+          <div class="talent-icon">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+              <circle cx="60" cy="60" r="60" fill="#e8f4ff"/>
+              <g style="transform-origin:60px 50px;animation:lottie-spin 5s linear infinite">
+                <line x1="60" y1="28" x2="60" y2="21" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="60" y1="72" x2="60" y2="79" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="38" y1="50" x2="31" y2="50" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="82" y1="50" x2="89" y2="50" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="43" y1="34" x2="38" y2="29" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="77" y1="34" x2="82" y2="29" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="43" y1="66" x2="38" y2="71" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="77" y1="66" x2="82" y2="71" stroke="#3182f6" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <circle cx="60" cy="50" r="17" stroke="#3182f6" stroke-width="3" fill="#dceeff" style="animation:lottie-glow 2s ease-in-out infinite;transform-origin:60px 50px"/>
+              <circle cx="60" cy="50" r="9" fill="#3182f6" opacity="0.25" style="animation:lottie-center 1.8s ease-in-out infinite;transform-origin:60px 50px"/>
+              <rect x="53" y="67" width="14" height="6" rx="2" fill="#3182f6" opacity="0.4"/>
+              <rect x="55" y="73" width="10" height="4" rx="2" fill="#3182f6" opacity="0.3"/>
+            </svg>
+          </div>
+          <div class="talent-card-title">I. Solution Player</div>
+          <div class="talent-card-desc">업무를 홀로 완결한 뒤 결과를 통보하는 대신,<br>시작 단계부터 동료들과 아이디어를 나누며<br>함께 밑그림을 그립니다.<br><br>내 역할의 범위를 한정 짓지 않습니다.<br>팀의 결과물이 완성될 때까지<br>문제 해결의 접점을 찾아 끝까지 함께 책임집니다.</div>
+        </div>
+
+        <div class="talent-card">
+          <div class="talent-icon">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+              <circle cx="60" cy="60" r="60" fill="#e8f4ff"/>
+              <rect x="22" y="36" width="76" height="38" rx="12" fill="#3182f6" opacity="0.15" stroke="#3182f6" stroke-width="2.5" style="animation:lottie-bubble 2.4s ease-in-out infinite;transform-origin:60px 55px"/>
+              <circle cx="45" cy="55" r="4.5" fill="#3182f6" style="animation:lottie-dot1 1.5s ease-in-out infinite"/>
+              <circle cx="60" cy="55" r="4.5" fill="#3182f6" style="animation:lottie-dot2 1.5s ease-in-out infinite"/>
+              <circle cx="75" cy="55" r="4.5" fill="#3182f6" style="animation:lottie-dot3 1.5s ease-in-out infinite"/>
+            </svg>
+          </div>
+          <div class="talent-card-title">II. We-first</div>
+          <div class="talent-card-desc">팀의 일하는 방식 안에서 나의 방식을 최적화하며,<br>공동의 목표를 달성하기 위해 유연하게 협력합니다.<br><br>결정 전에는 각자의 의견을 가감 없이 나누지만,<br>결정된 후에는 팀의 목표를 향해<br>하나의 목소리로 전력투구합니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 일하는 방식 -->
+    <div class="talent-section" style="background:#f9fafb;">
+      <div class="talent-eyebrow">We Work This Way</div>
+      <div class="talent-title">우리는 이렇게 일합니다.</div>
+      <div class="talent-cards">
+
+        <div class="talent-card">
+          <div class="talent-icon">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;overflow:visible">
+              <circle cx="60" cy="60" r="60" fill="#e8f4ff"/>
+              <line x1="50" y1="72" x2="57" y2="60" stroke="#3182f6" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" style="animation:lottie-dash 1.8s linear infinite"/>
+              <line x1="70" y1="72" x2="63" y2="60" stroke="#3182f6" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" style="animation:lottie-dash 1.8s linear infinite"/>
+              <line x1="52" y1="74" x2="68" y2="74" stroke="#3182f6" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" style="animation:lottie-dash 1.8s linear infinite"/>
+              <circle cx="42" cy="76" r="10" fill="white" stroke="#3182f6" stroke-width="2.5" style="animation:lottie-node-l 2s ease-in-out infinite;transform-origin:42px 76px"/>
+              <circle cx="78" cy="76" r="10" fill="white" stroke="#3182f6" stroke-width="2.5" style="animation:lottie-node-r 2s ease-in-out infinite;transform-origin:78px 76px"/>
+              <circle cx="60" cy="48" r="10" fill="white" stroke="#3182f6" stroke-width="2.5" style="animation:lottie-node-t 2s ease-in-out infinite;transform-origin:60px 48px"/>
+            </svg>
+          </div>
+          <div class="talent-card-title">LINK — 연결</div>
+          <div class="talent-card-desc">히포케이메논 구성원 모두 하나의 팀으로서<br>정보를 공유하고 함께 해결하며 일합니다.<br><br>부서간 벽을 낮추고 내부경쟁이 아닌<br>문제 해결을 위한 커뮤니케이션에 집중합니다.<br>최고의 결과물을 위해 시작부터<br>신뢰를 바탕으로 긴밀하게 소통합니다.</div>
+        </div>
+
+        <div class="talent-card">
+          <div class="talent-icon">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+              <circle cx="60" cy="60" r="60" fill="#e8f4ff"/>
+              <line x1="32" y1="46" x2="80" y2="46" stroke="#3182f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="48" style="animation:lottie-draw1 2.4s ease-in-out infinite"/>
+              <line x1="32" y1="60" x2="72" y2="60" stroke="#3182f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="40" style="animation:lottie-draw2 2.4s ease-in-out infinite"/>
+              <line x1="32" y1="74" x2="68" y2="74" stroke="#3182f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="36" style="animation:lottie-draw3 2.4s ease-in-out infinite"/>
+              <circle cx="86" cy="74" r="10" fill="#ebf3ff" stroke="#3182f6" stroke-width="2" style="animation:lottie-check-pop 2.4s ease-in-out infinite;transform-origin:86px 74px"/>
+              <polyline points="81,74 85,78 92,69" stroke="#3182f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="18" style="animation:lottie-checkmark 2.4s ease-in-out infinite"/>
+            </svg>
+          </div>
+          <div class="talent-card-title">SYNC — 공유</div>
+          <div class="talent-card-desc">일하는 과정이 공유되면 다양한 피드백을 받고<br>공감대를 형성할 수 있습니다.<br><br>모두가 같은 기준으로 판단하고 결정할 수 있도록<br>업무의 맥락과 진행 상황을 투명하게 공유합니다.<br>투명한 커뮤니케이션을 통해<br>서로를 성장시키고 목표를 함께 달성합니다.</div>
+        </div>
+
+        <div class="talent-card">
+          <div class="talent-icon">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+              <circle cx="60" cy="60" r="60" fill="#e8f4ff"/>
+              <g style="transform-origin:60px 58px;animation:lottie-spin-slow 6s linear infinite">
+                <circle cx="60" cy="58" r="20" stroke="#3182f6" stroke-width="2.5" fill="none"/>
+                <circle cx="60" cy="58" r="12" stroke="#3182f6" stroke-width="1.5" fill="none" opacity="0.4"/>
+                <line x1="60" y1="38" x2="60" y2="30" stroke="#3182f6" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="60" y1="78" x2="60" y2="86" stroke="#3182f6" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="40" y1="58" x2="32" y2="58" stroke="#3182f6" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="80" y1="58" x2="88" y2="58" stroke="#3182f6" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+              <circle cx="60" cy="58" r="6" fill="#3182f6" style="animation:lottie-center 1.6s ease-in-out infinite;transform-origin:60px 58px"/>
+            </svg>
+          </div>
+          <div class="talent-card-title">SOLVE — 해결</div>
+          <div class="talent-card-desc">누구의 잘못인지 찾기보다<br>무엇이 문제인지에 집중합니다.<br><br>책임을 미루거나 회피하지 않고<br>함께 원인을 파악하여 해결 방법을 모색합니다.<br>완벽한 계획보다 빠른 실행과 개선으로<br>개인과 팀이 함께 성장합니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 인스타그램 섹션 -->
+    <div style="background:#fff;padding:72px 40px 56px;">
+      <div style="max-width:1000px;margin:0 auto;">
+        <div style="text-align:center;margin-bottom:48px;">
+          <p style="font-size:12px;font-weight:700;letter-spacing:2px;color:var(--blue);text-transform:uppercase;margin-bottom:12px;">ARTICLE</p>
+          <h2 style="font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-0.8px;color:var(--text);margin-bottom:12px;">히포케이메논의 일상을 더 만나보세요</h2>
+
+        </div>
+        <div class="insta-grid" id="insta-grid-culture">
+          <div class="insta-embed-wrap">
+            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/hypokeimenon_official/" data-instgrm-version="14" style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);margin:0;max-width:100%;min-width:100%;padding:0;width:100%;"></blockquote>
+          </div>
+          <div class="insta-embed-wrap">
+            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/hypokeimenon_official/" data-instgrm-version="14" style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);margin:0;max-width:100%;min-width:100%;padding:0;width:100%;"></blockquote>
+          </div>
+          <div class="insta-embed-wrap">
+            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/hypokeimenon_official/" data-instgrm-version="14" style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);margin:0;max-width:100%;min-width:100%;padding:0;width:100%;"></blockquote>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+          <a href="https://www.instagram.com/hypokeimenon_official/" target="_blank">
+            <button class="contact-btn">인스타그램 방문하기</button>
+          </a>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="contact-band">
+      <div class="contact-inner">
+        <div>
+          <h3>이 문화가 마음에 드셨나요?</h3>
+          <p>함께 만들어갈 동료를 기다리고 있어요.</p>
+        </div>
+        <button class="contact-btn" onclick="showTab('jobs')">채용 공고 보러가기</button>
+      </div>
+    </div>
+
+
+    <footer>© 2026 HYPOKEIMENON Inc. All rights reserved.</footer>
+  </div>
+
+
+  <!-- ══ 자주 묻는 질문 ══ -->
+  <div class="tab-panel" id="tab-faq">
+    <div class="faq-hero">
+      <h1>자주 묻는 질문</h1>
+      <p>지원 전 궁금하신 점들을 모았어요. 더 궁금한 점이 있으시면 인사파트에 문의해 주세요.</p>
+    </div>
+
+    <div class="faq-wrap">
+
+      <!-- 지원 관련 -->
+      <div class="faq-category">
+        <div class="faq-category-title">지원 · 서류</div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">이력서는 어떤 형식으로 제출해야 하나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">정해진 양식은 없어요. <strong>자유 형식</strong>으로 본인의 강점이 잘 드러나도록 작성해 주시면 됩니다. 단, 한글/워드 파일은 폰트 깨짐이 발생할 수 있으니 <strong>PDF 형식</strong>으로 변환 후 제출해 주세요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">여러 포지션에 중복 지원이 가능한가요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">네, 가능해요. 다만 지원하는 포지션마다 해당 직무에 맞게 이력서를 작성해 주시는 것을 권장드려요. 중복 지원 시 각 포지션의 담당자가 개별적으로 검토합니다.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">서류 결과는 언제 받을 수 있나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">지원해 주신 소중한 시간만큼 빠르게 검토하고 있어요. 지원 후 <strong>2주 이내</strong>에 결과를 안내드리는 것을 원칙으로 하고 있어요. 기간이 지났는데도 연락이 없다면 인사파트에 문의해 주세요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">경력이 없는 신입도 지원할 수 있나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">포지션에 따라 다릅니다. 공고에 신입 가능 여부가 명시되어 있으니 확인해 주세요. 인턴 포지션의 경우 경력과 무관하게 지원하실 수 있어요. 경력이 없더라도 본인의 역량과 성장 가능성을 구체적으로 보여주신다면 충분히 매력적인 지원자가 될 수 있어요.</div>
+        </div>
+      </div>
+
+      <!-- 면접 관련 -->
+      <div class="faq-category">
+        <div class="faq-category-title">면접 · 전형</div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">면접은 어떤 방식으로 진행되나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">모든 면접은 <strong>온라인(Google Meet / Zoom)</strong>으로 진행돼요. 직무 면접 1회로 구성되어 있으며, 포지션에 따라 사전 과제 또는 포트폴리오 리뷰가 추가될 수 있어요. 면접 전 인사파트에서 일정을 유선으로 조율해 드려요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">면접 준비를 어떻게 하면 좋을까요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">제출하신 이력서를 바탕으로 이야기가 진행되므로, 본인의 경험과 역량을 구체적인 사례 중심으로 정리해 오시는 것이 좋아요. 히포케이메논이 어떤 회사인지, 어떤 일을 하는지 미리 살펴보시고 오시면 더욱 도움이 됩니다.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">면접 결과는 얼마나 걸리나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">면접 후 <strong>1주 이내</strong>에 결과를 안내드리는 것을 목표로 하고 있어요. 포지션 상황에 따라 다소 지연될 수 있으며, 이 경우 인사파트에서 별도로 안내드릴게요.</div>
+        </div>
+      </div>
+
+      <!-- 입사 · 처우 관련 -->
+      <div class="faq-category">
+        <div class="faq-category-title">처우 · 입사</div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">연봉 협의는 어떻게 진행되나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">최종 면접 합격 후 레퍼런스 체크가 완료되면 처우 협의를 진행해요. 현재 처우 현황을 파악하기 위한 자료를 요청드릴 수 있으며, 이를 참고하여 합리적인 협의를 진행합니다.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">입사일은 어떻게 결정되나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">처우 협의가 완료되면 지원자와 팀의 일정을 함께 고려하여 입사일을 조율해요. 현재 재직 중인 분들의 경우 인수인계 기간을 충분히 반영해 드리고 있어요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">수습 기간이 있나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">입사 후 <strong>3개월</strong>의 수습 기간이 있어요. 수습 기간 동안 온보딩 프로그램을 통해 팀과 업무에 빠르게 적응하실 수 있도록 도와드리고 있습니다.</div>
+        </div>
+      </div>
+
+      <!-- 기타 -->
+      <div class="faq-category">
+        <div class="faq-category-title">기타</div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">근무지는 어디인가요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">히포케이메논은 <strong>서울</strong>에 위치해 있어요. 정확한 근무지는 채용 공고 또는 면접 과정에서 안내드릴게요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">재지원은 언제부터 가능한가요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">동일 포지션에 대한 재지원은 불합격 통보 후 <strong>6개월 이후</strong>부터 가능해요. 다른 포지션의 경우 언제든지 지원하실 수 있어요.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            <span class="faq-q-text">채용 공고에 없는 포지션도 지원할 수 있나요?</span>
+            <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-a">현재는 공고에 올라온 포지션에 한해 지원을 받고 있어요. 원하시는 포지션이 없다면 인사파트에 문의 주시면 향후 채용 계획을 안내드릴 수 있어요.</div>
+        </div>
+      </div>
+
+    </div><!-- /.faq-wrap -->
+
+    <div class="contact-band">
+      <div class="contact-inner">
+        <div>
+          <h3>인사파트에 문의하기</h3>
+          <p>더 궁금한 점이 있으시면 언제든지 연락해 주세요.</p>
+        </div>
+        <button class="contact-btn">문의하기</button>
+      </div>
+    </div>
+    <footer>© 2026 HYPOKEIMENON Inc. All rights reserved.</footer>
+  </div>
+
+</div><!-- /.page -->
+
+<script>
+function showTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.gnb-links a[id]').forEach(a => a.classList.remove('on'));
+  // 채용공고 버튼 활성 표시
+  const recruitBtn = document.querySelector('.gnb-recruit-btn');
+  if (recruitBtn) recruitBtn.style.background = tab === 'jobs' ? 'var(--text)' : 'var(--blue)';
+  const el = document.getElementById('nav-' + tab);
+  if (el) el.classList.add('on');
+  window.scrollTo(0, 0);
+  if (tab === 'culture') {
+    if (window.instgrm) window.instgrm.Embeds.process();
+    else { var s=document.createElement('script'); s.src='https://www.instagram.com/embed.js'; document.body.appendChild(s); }
+  }
+}
+
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  item.classList.toggle('open');
+}
+
+
+const JOBS = [
+  { title:'블록체인 마케팅 매니저',    team:'마케팅', type:'정규직' },
+  { title:'콘텐츠 기획·카피라이터',    team:'마케팅', type:'정규직' },
+  { title:'퍼포먼스 마케터',           team:'마케팅', type:'정규직' },
+  { title:'SNS 채널 운영자',           team:'마케팅', type:'계약직' },
+  { title:'마케팅 인턴',               team:'마케팅', type:'인턴'   },
+  { title:'브랜드 디자이너',           team:'디자인', type:'정규직' },
+  { title:'UI/UX 디자이너',           team:'디자인', type:'정규직' },
+  { title:'모션 그래픽 디자이너',      team:'디자인', type:'계약직' },
+  { title:'프론트엔드 개발자 (Web3)', team:'개발',   type:'정규직' },
+  { title:'스마트 컨트랙트 개발자',    team:'개발',   type:'정규직' },
+  { title:'경영 지원·운영 담당',       team:'운영',   type:'정규직' },
+  { title:'전략 기획·사업개발',        team:'운영',   type:'정규직' },
+  { title:'파트너십 매니저 (BD)',      team:'세일즈', type:'정규직' },
+];
+
+const S = { team:'all', type:'all' };
+
+function pick(btn) {
+  const g = btn.dataset.group;
+  S[g] = btn.dataset.val;
+  document.querySelectorAll(`[data-group="${g}"]`).forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+
+function resetFilters() {
+  S.team = 'all'; S.type = 'all';
+  document.querySelectorAll('.chip').forEach(b => {
+    b.classList.remove('on');
+    if (b.dataset.val === 'all') b.classList.add('on');
+  });
+  render();
+}
+
+function render() {
+  const f = JOBS.filter(j =>
+    (S.team === 'all' || j.team === S.team) &&
+    (S.type === 'all' || j.type === S.type)
+  );
+  document.getElementById('cnt').innerHTML = `<span class="num">${f.length}</span>개의 포지션이 열려있어요.`;
+  const list = document.getElementById('list');
+  if (!f.length) {
+    list.innerHTML = `<div class="empty">조건에 맞는 포지션이 없습니다.<br>필터를 변경하거나 초기화해 보세요.</div>`;
+    return;
+  }
+  list.innerHTML = f.map(j => `
+    <a class="job-item" href="#">
+      <div>
+        <div class="job-title">${j.title}</div>
+        <div class="job-tags">
+          <span class="tag">${j.team}</span>
+          <span class="tag">${j.type}</span>
+        </div>
+      </div>
+      <div class="job-right">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    </a>
+  `).join('');
+}
+
+render();
+</script>
+
+
+</body>
+</html>
